@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:logger/logger.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:sushi_go_round/components/dish.dart';
+import 'package:sushi_go_round/components/sushi.dart';
 
-void main() {
+final logger = Logger();
+
+void main() async {
+  await dotenv.load();
   runApp(const MyApp());
 }
 
@@ -69,6 +76,8 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final sushi = Sushi(name: "maguro", cost: 120);
+
     // This method is rerun every time setState is called, for instance as done
     // by the _incrementCounter method above.
     //
@@ -109,6 +118,7 @@ class _MyHomePageState extends State<MyHomePage> {
               '$_counter',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
+            Dish(sushi: sushi),
           ],
         ),
       ),
