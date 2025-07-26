@@ -12,21 +12,3 @@ class Sushi {
     return {"name": name, "cost": cost, "imagePath": imagePath};
   }
 }
-
-class SushiController {
-  List<Sushi>? sushiList;
-  double pxPerSec = 8.0;
-  int showNum = 6;
-
-  void addSushi(Sushi newSuShi) {
-    sushiList?.add(newSuShi);
-  }
-
-  void removeTopSushi() {
-    sushiList?.removeAt(0);
-  }
-
-  List<Map<String, dynamic>>? getSushiJson() {
-    return sushiList?.map((sushi) => sushi.toJson()).toList();
-  }
-}

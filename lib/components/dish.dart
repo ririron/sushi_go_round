@@ -15,3 +15,29 @@ class Dish extends StatelessWidget {
     return Image.asset(sushi.imagePath ?? '', width: _width, height: _height);
   }
 }
+
+class DishController {
+  final List<Dish> dishList;
+
+  const DishController({required this.dishList});
+
+  void addSushi(Sushi newSuShi) {
+    dishList.add(Dish(sushi: newSuShi));
+  }
+
+  void removeTopSushi() {
+    dishList.removeAt(0);
+  }
+
+  int? enableIdx(int idx) {
+    return (idx < 0) || (idx >= dishList.length) ? idx : null;
+  }
+
+  Dish? getDish(int idx) {
+    return enableIdx(idx) != null ? dishList[idx] : null;
+  }
+
+  List<Map<String, dynamic>>? getSushiJson() {
+    return dishList.map((dish) => dish.sushi.toJson()).toList();
+  }
+}
