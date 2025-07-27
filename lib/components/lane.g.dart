@@ -6,7 +6,7 @@ part of 'lane.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$laneControllerHash() => r'a4f5ddc8f1fb9c7e2d2748a4548a685b6dabb986';
+String _$laneControllerHash() => r'e9fcdff1cd26e72bf5ca2fd563c0e07fef76b37a';
 
 /// See also [LaneController].
 @ProviderFor(LaneController)

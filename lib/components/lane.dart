@@ -1,19 +1,26 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:sushi_go_round/components/dish.dart';
+import 'package:sushi_go_round/main.dart';
 
 part 'lane.g.dart';
 
 class LaneConfig {
-  final double speed; // px / sec
+  final int durationInSeconds;
   final double visibleRatio;
 
-  const LaneConfig({required this.speed, required this.visibleRatio});
+  const LaneConfig({
+    required this.durationInSeconds,
+    required this.visibleRatio,
+  });
 
-  LaneConfig copyWith({double? speed, double? visibleRatio}) {
+  LaneConfig copyWith({int? durationInSeconds, double? visibleRatio}) {
     return LaneConfig(
-      speed: speed ?? this.speed,
+      durationInSeconds: durationInSeconds ?? this.durationInSeconds,
       visibleRatio: visibleRatio ?? this.visibleRatio,
     );
   }
@@ -23,11 +30,11 @@ class LaneConfig {
 class LaneController extends _$LaneController {
   @override
   LaneConfig build() {
-    return LaneConfig(speed: 0.8, visibleRatio: 0.6);
+    return LaneConfig(durationInSeconds: 10, visibleRatio: 0.6);
   }
 
-  void changeSpeed(double newSpeed) {
-    state = state.copyWith(speed: newSpeed);
+  void changeSpeed(int newSeconds) {
+    state = state.copyWith(durationInSeconds: newSeconds);
   }
 
   void changeVisibleRatio(double newRatio) {
@@ -38,7 +45,9 @@ class LaneController extends _$LaneController {
 /// DishControllerが持つdistListを参照して、
 /// アニメーションを使い、Dishを右から左へ流していくウィジェット
 class Belt extends ConsumerStatefulWidget {
-  const Belt({super.key, double speed = 0.8});
+  final int durationInSeconds;
+
+  const Belt({super.key, required this.durationInSeconds});
 
   @override
   ConsumerState<Belt> createState() => _BeltState();
@@ -52,7 +61,7 @@ class _BeltState extends ConsumerState<Belt>
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(seconds: 10),
+      duration: Duration(seconds: widget.durationInSeconds),
       vsync: this,
     )..repeat();
   }
@@ -65,18 +74,27 @@ class _BeltState extends ConsumerState<Belt>
 
   @override
   Widget build(BuildContext context) {
+    final dishs = ref.watch(dishProviderProvider);
+    final dishCtrl = DishController(dishs: dishs);
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    final double totalDishWidth = screenWidth + dishCtrl.getSumLength();
+    final List<double> initialOffsets = dishCtrl.getAllOffsets(screenWidth);
+
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              // TODO: Add dishes from DishController here
-              // Each dish should be positioned based on _controller.value
-            ],
-          ),
-        );
+        final double nowOffset = -_controller.value * totalDishWidth;
+        List<Positioned> posDishes = [];
+        for (int i = 0; i < dishs.length; i++) {
+          final double currentDishX =
+              (initialOffsets[i] + nowOffset) % totalDishWidth;
+          final double adjustedX = currentDishX < 0
+              ? currentDishX + totalDishWidth
+              : currentDishX;
+          posDishes.add(Positioned(left: adjustedX, child: dishs[i]));
+        }
+        return Stack(children: posDishes);
       },
     );
   }
@@ -99,16 +117,12 @@ class Lane extends ConsumerWidget {
       child: Stack(
         children: [
           // ベースとなるレーン
-          Container(color: color),
+          Belt(durationInSeconds: laneCtrl.durationInSeconds),
           // 上に重ねるレーン（visibleRatioで表示制限）
           Align(
-            alignment: Alignment.centerRight,
+            //: Alignment.centerRight,
             child: ClipRect(
-              child: Container(
-                width:
-                    MediaQuery.of(context).size.width * laneCtrl.visibleRatio,
-                color: color.withValues(alpha: 0.3),
-              ),
+              child: Container(width: 800, color: color.withValues(alpha: 0.3)),
             ),
           ),
         ],
