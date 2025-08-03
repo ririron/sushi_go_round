@@ -5,7 +5,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sushi_go_round/components/dish.dart';
-import 'package:sushi_go_round/main.dart';
 
 part 'lane.g.dart';
 
@@ -74,25 +73,28 @@ class _BeltState extends ConsumerState<Belt>
 
   @override
   Widget build(BuildContext context) {
-    final dishs = ref.watch(dishProviderProvider);
+    final dishs = ref.watch(dishNotifierProvider);
     final dishCtrl = DishController(dishs: dishs);
     final screenWidth = MediaQuery.of(context).size.width;
 
-    final double totalDishWidth = screenWidth + dishCtrl.getSumLength();
-    final List<double> initialOffsets = dishCtrl.getAllOffsets(screenWidth);
+    final double leftPadding = 100;
+    final double totalLaneWidth = screenWidth + leftPadding;
+    final List<double> initialOffsets = dishCtrl.getAllOffsets();
 
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final double nowOffset = -_controller.value * totalDishWidth;
+        final double nowOffset = -_controller.value * totalLaneWidth;
         List<Positioned> posDishes = [];
         for (int i = 0; i < dishs.length; i++) {
           final double currentDishX =
-              (initialOffsets[i] + nowOffset) % totalDishWidth;
+              (initialOffsets[i] + nowOffset) % totalLaneWidth;
           final double adjustedX = currentDishX < 0
-              ? currentDishX + totalDishWidth
+              ? currentDishX + totalLaneWidth
               : currentDishX;
-          posDishes.add(Positioned(left: adjustedX, child: dishs[i]));
+          posDishes.add(
+            Positioned(left: adjustedX - leftPadding, child: dishs[i]),
+          );
         }
         return Stack(children: posDishes);
       },
@@ -100,8 +102,6 @@ class _BeltState extends ConsumerState<Belt>
   }
 }
 
-/// Dishを流す部品の上にもう一枚重ねて、重なった部分のみを表示できるようにする。
-/// その割合はLaneControllerのvisibleRatioを使う
 class Lane extends ConsumerWidget {
   final double height;
   final Color color;
@@ -116,15 +116,14 @@ class Lane extends ConsumerWidget {
       height: height,
       child: Stack(
         children: [
-          // ベースとなるレーン
-          Belt(durationInSeconds: laneCtrl.durationInSeconds),
-          // 上に重ねるレーン（visibleRatioで表示制限）
           Align(
             //: Alignment.centerRight,
             child: ClipRect(
-              child: Container(width: 800, color: color.withValues(alpha: 0.3)),
+              child: Container(color: Color.fromARGB(225, 243, 220, 115)),
             ),
           ),
+          // ベースとなるレーン
+          Belt(durationInSeconds: laneCtrl.durationInSeconds),
         ],
       ),
     );

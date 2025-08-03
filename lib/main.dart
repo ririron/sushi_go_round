@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:sushi_go_round/components/button.dart';
 import 'package:sushi_go_round/components/dish.dart';
 import 'package:sushi_go_round/components/sushi.dart';
 
-import 'components/lane.dart';
+import 'package:sushi_go_round/components/lane.dart';
 
 final logger = Logger();
 
@@ -36,6 +37,9 @@ class MyHomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Lane();
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [Lane(), AddSushiButton()],
+    );
   }
 }

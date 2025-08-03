@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sushi_go_round/components/sushi.dart';
 
@@ -26,7 +25,7 @@ class Dish extends StatelessWidget {
 }
 
 @riverpod
-class DishProvider extends _$DishProvider {
+class DishNotifier extends _$DishNotifier {
   @override
   List<Dish> build() {
     return [
@@ -69,11 +68,9 @@ class DishController {
     return offset;
   }
 
-  List<double> getAllOffsets(double? margin) {
-    margin = margin ?? 0.0;
-
+  List<double> getAllOffsets() {
     List<double> offsets = [];
-    offsets.add(margin);
+    offsets.add(0.0);
     for (int i = 1; i < dishs.length; i++) {
       offsets.add(offsets[i - 1] + dishs[i].width + dishSpacing);
     }
